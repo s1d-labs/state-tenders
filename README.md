@@ -10,7 +10,7 @@ A family of the s1d-labs scrape pool: the tender portals of states that do not r
 | `state-tenders-gujarat` | tender.nprocure.com | every tender id since 2023 (about 367,000): notice, bidders, AOC (final value, award date); documents of open tenders; awarded lists of 41 clients |
 | `state-tenders-cg` | eproc.cgstate.gov.in | open tenders of all departments: tender view and documents, kept by a daily poll |
 
-- The portals answer only from India, so the projects use `geo="IN"`: India pool servers only.
+- The portals refuse requests from outside India, so the projects use `proxy="IN"`: GitHub runners through the hub's Mumbai proxies. The India pool servers are not used since 2026-11-12.
 - Chhattisgarh refuses the Mumbai proxies. Its project is not in the pool; workers on dev-vps-3 (OVH Mumbai) run it.
 - Public data only. No login, captcha or OTP is passed. Award data that sits behind a captcha is not collected.
 - Pace: 4 or 5 workers per portal, at most one request per 1.5 seconds per worker.
