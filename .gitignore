@@ -1,6 +1,7 @@
 .scrape-check/
 __pycache__/
 *.pyc
+.venv
 .pytest_cache/
 .venv/
 .DS_Store
