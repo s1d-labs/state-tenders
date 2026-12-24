@@ -1,5 +1,5 @@
-"""What this family scrapes: the tender portals of states that do not run GePNIC. One project per portal, on the pool's India servers
-(geo="IN"), or GitHub runners through the pool's Mumbai proxies (proxy="IN"): the portals answer only from India. Public data only: no login, no captcha, no OTP is passed.
+"""What this family scrapes: the tender portals of states that do not run GePNIC. One project per portal, on
+GitHub runners through the pool's Mumbai proxies (proxy="IN"): the portals answer only from India. Public data only: no login, no captcha, no OTP is passed.
 
 - Bihar eProc2 (eproc2.bihar.gov.in): every past tender of every department since July 2020 (about 102,600): the tender view, the
   contract (firm, PAN, value) and the documents. Every page of the state-wide past-tender list is queued ("plist-<start>").

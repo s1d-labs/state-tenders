@@ -13,8 +13,8 @@ import html
 import json
 import os
 import re
-import signal
 import sys
+import threading
 import time
 
 import requests
@@ -23,12 +23,7 @@ from portal import Pace, session
 
 BASE = "https://eproc.cgstate.gov.in/CHEPS"
 HOME = BASE + "/security/getSignInAction.do"
-stop = False
-
-
-def on_signal(*_):
-    global stop
-    stop = True
+stop = threading.Event()     # main() swaps in scrape_hub_client.stop_flag(), set on SIGINT / SIGTERM
 
 
 def text(s):
@@ -176,15 +171,15 @@ def run_tender(hub, P, item):
 
 
 def main():
-    from scrape_hub_client import HubClient, seed_queue
+    global stop
+    from scrape_hub_client import HubClient, seed_queue, stop_flag
     project = os.environ["SCRAPE_POOL_PROJECT"]
     deadline = time.time() + float(os.environ.get("SCRAPE_MAX_HOURS", "1")) * 3600 - 300
     hub = HubClient(project, job_index=int(os.environ.get("SCRAPE_JOB_INDEX", 0)), total_jobs=int(os.environ.get("SCRAPE_TOTAL_JOBS", 1)))
-    signal.signal(signal.SIGINT, on_signal)
-    signal.signal(signal.SIGTERM, on_signal)
+    stop = stop_flag()
     P = Portal(hub, max(1.0, hub.settings.get("delay_ms", 2000) / 1000))
     try:
-        while time.time() < deadline and not stop:
+        while time.time() < deadline and not stop.is_set():
             if hub.settings.get("paused"):
                 time.sleep(30)
                 continue
@@ -202,7 +197,7 @@ def main():
                 hub.complete([item["key"]], "failed", error=type(e).__name__)
                 time.sleep(10)
                 P.fresh()
-        hub.close("finished" if not stop else "failed", "" if not stop else "stopped by signal")
+        hub.close("finished" if not stop.is_set() else "failed", "" if not stop.is_set() else "stopped by signal")
     except Exception as e:
         hub.close("failed", str(e)[:200])
         raise
