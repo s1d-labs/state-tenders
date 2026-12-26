@@ -61,8 +61,7 @@ installs `scrape-hub-client`, runs `setup`, then for each assignment runs `cwd=f
 - Exit code 0 = finished normally (including "queue empty"). Non-zero = the worker waits a bit and asks for new work.
 - The process gets SIGINT when its time is up (then SIGTERM, then SIGKILL): catch it, call `hub.close("failed", ...)`, exit.
 - Authentication is automatic: the client mints a GitHub OIDC token (the workflow grants `id-token: write`). No secrets.
-- The India pool servers (`vpsin`, `vpsin2`) do not run tasks since 2026-11-12 (the hub has them turned off): every task
-  runs on GitHub runners, directly or through the hub's Mumbai proxies (`proxy="IN"`).
+- A pool task runs on a GitHub runner, directly or through one of the hub's proxies (`proxy="IN"`).
 
 ### Projects, pool entries, health checks (`setup_family.py`, from GitHub Actions in the family repo only)
 
@@ -90,9 +89,7 @@ seed_queue(name, [{"key": "page-1", "payload": {"url": "...", "expected": 20}}, 
   proxies (10 static Mumbai IPs), **one proxy per worker**; the task gets it as `HTTPS_PROXY` / `HTTP_PROXY` (requests, httpx, curl
   use them by themselves) and `SCRAPE_PROXY` (for Playwright and other explicit proxy settings). No free proxy = the project waits.
   A family borrows at most 4 at once by default. This is the first choice for India-only sites. Details: [Proxies](/docs/17-proxies).
-- `geo`: not used since 2026-11-12, because the India pool servers are off. The hub stores a `geo="IN"` that a family sends as
-  `proxy="IN"`. For a site that refuses GitHub's runners (many `.gov.in` / `.nic.in` portals), use `proxy="IN"` (above);
-  for a site that answers GitHub's runners, use neither.
+- `geo`: an old name; the hub stores it as `proxy`.
 
 ### The client in a task (`scrape_hub_client.HubClient`)
 
